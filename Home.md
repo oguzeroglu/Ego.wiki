@@ -26,4 +26,8 @@ var Ego = require("@oguz.eroglu/ego-js");
 
 ## Using Decision Trees
 
+To get started with decision trees, let's create this decision tree with Ego:
+
+[[https://github.com/oguzeroglu/Ego/blob/master/example-images/decision-tree.png|alt=decision-tree]]
+
 ## Using State Machines
