@@ -159,6 +159,51 @@ knowledge.updateBooleanInformation("isEnemyOnFlank", true);
 decisionTree.makeDecision(knowledge); // return "move"
 ```
 
+### Putting It All Together
+
+```javascript
+var Ego = require("@oguz.eroglu/ego-js");
+
+var knowledge = new Ego.Knowledge();
+
+knowledge.addBooleanInformation("isEnemyVisible", false);
+knowledge.addBooleanInformation("isEnemyAudible", false);
+knowledge.addBooleanInformation("isEnemyOnFlank", false);
+knowledge.addVectorInformation("distanceToEnemy", 100, 0, 0);
+
+var isTrue = new Ego.IsTrue();
+
+var range = new Ego.Range(-Infinity, 10);
+range.makeUpperBoundExclusive();
+
+var isInRange = new Ego.IsInRange(range);
+
+var isEnemyVisible = new Ego.Decision("isEnemyVisible", Ego.InformationTypes.TYPE_BOOLEAN, isTrue);
+var isEnemyAudible = new Ego.Decision("isEnemyAudible", Ego.InformationTypes.TYPE_BOOLEAN, isTrue);
+var isEnemyOnFlank = new Ego.Decision("isEnemyOnFlank", Ego.InformationTypes.TYPE_BOOLEAN, isTrue);
+var distanceLessThan10Units = new Ego.Decision("distanceToEnemy", Ego.InformationTypes.TYPE_VECTOR, isInRange);
+
+isEnemyVisible.setYesNode(distanceLessThan10Units);
+isEnemyVisible.setNoNode(isEnemyAudible);
+
+isEnemyAudible.setYesNode("creep");
+isEnemyAudible.setNoNode("doNothing");
+
+distanceLessThan10Units.setYesNode("attack");
+distanceLessThan10Units.setNoNode(isEnemyOnFlank);
+
+isEnemyOnFlank.setYesNode("move");
+isEnemyOnFlank.setNoNode("attack");
+
+var decisionTree = new Ego.DecisionTree(isEnemyVisible);
+
+knowledge.updateBooleanInformation("isEnemyVisible", true);
+knowledge.updateVectorInformation("distanceToEnemy", 500, 0, 0);
+knowledge.updateBooleanInformation("isEnemyOnFlank", true);
+
+console.log(decisionTree.makeDecision(knowledge));
+```
+
 ## Using State Machines
 
 To get started with state machines, let's create this state machine with Ego:
