@@ -317,6 +317,9 @@ stateMachine.addTransition(seeWeakEnemyTransition);
 stateMachine.addTransition(seeStrongEnemyTransition);
 stateMachine.addTransition(losingFightTransition);
 stateMachine.addTransition(escapedTransition);
+
+// set the initial (entry) state
+stateMachine.setEntryState(onGuardState);
 ```
 
 Now that we have our state machine ready, we want to update it and listen for state changes. Note that state machines are updated recursively, that's why it's important not to create circular transitions to avoid infinite loops.
