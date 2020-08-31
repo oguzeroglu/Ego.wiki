@@ -209,3 +209,124 @@ console.log(decisionTree.makeDecision(knowledge));
 To get started with state machines, let's create this state machine with Ego:
 
 [[https://github.com/oguzeroglu/Ego/blob/master/example-images/simple-state-machine.png|alt=simple-state-machine]]
+
+## Creating the Knowledge
+
+Just like Decision Trees, State Machines also use a Knowledge in order to decide if it's possible to switch from one state to another. For this example we'll need following informations to store in our Knowledge:
+
+* isWeakEnemySeen (of type boolean)
+* isStrongEnemySeen (of type boolean)
+* health (of type float)
+* distanceToEnemy (of type Vector)
+
+`isWeakEnemySeen` and `isStrongEnemySeen` boolean informations will be set to true when the player sees a weak or a strong enemy. We'll use `health` information to decide whether the player is losing the fight or not. `distanceToEnemy` will be used to decide if the player is successfully escaped from an enemy.
+
+```javascript
+// create the knowledge
+var knowledge = new Ego.Knowledge();
+
+// create isWeakEnemySeen information
+knowledge.addBooleanInformation("isWeakEnemySeen", false);
+
+// create isStrongEnemySeen information
+knowledge.addBooleanInformation("isStrongEnemySeen", false);
+
+// create health information. Initially we'll set this to 100.
+knowledge.addNumericalInformation("health", 100);
+
+// create distanceToEnemy information. Initially we'll assume the enemy is 500 units far away on the axis X.
+knowledge.addVectorInformation("distanceToEnemy", 500, 0, 0);
+```
+
+## Creating States
+We'll move on by creating the states. For this example we need 3 states: `OnGuard`, `Fight` and `RunAway`:
+
+```javascript
+// create OnGuard state
+var onGuardState = new Ego.State("OnGuard");
+
+// create Fight state
+var fightState = new Ego.State("Fight");
+
+// create RunAway state
+var runAwayState = new Ego.State("RunAway");
+```
+
+## Creating Transitions
+We then need to create Transitions. Transitions are a subclass of Decisions, so they work the same way. In addition to Decisions, we need to define the source state and the target state as well in order to create a Transition.
+
+We'll first define the decision methods just like we did while working with Decision Trees. For this example we need these decision methods:
+
+* `IsTrue` to check if strong or weak enemy is seen (`isStrongEnemySeen` and `isWeakEnemySeen` informations)
+* `IsInRange` to check if the player is losing the fight (`health` information is less than 20)
+* Another `IsInRange` to check if the player successfully escaped (The length of `distanceToEnemy` is greater than 100 units)
+
+```javascript
+// create IsTrue decision method
+var isTrue = new Ego.IsTrue();
+
+// create IsInRange decision method for the health information.
+
+// define the range
+var lessThan20Range = new Ego.Range(-Infinity, 20);
+lessThan20Range.makeUpperBoundExclusive();
+
+// create the Decision method
+var lessThan20 = new Ego.IsInRange(lessThan20Range);
+
+// create IsInRange decision method for the distanceToEnemy information
+
+// define the range
+var greaterThan100Range = new Ego.Range(100, Infinity);
+greaterThan100Range.makeLowerBoundExclusive();
+
+// create the Decision method
+var greaterThan100 = new Ego.IsInRange(greaterThan100Range);
+```
+
+Now that we have our decision methods ready, we can create our Transitions. The first parameter is the source state, the second is the target state, the third is the information name that we use inside our Knowledge, the fourth is the type of the information (either `Ego.InformationTypes.TYPE_BOOLEAN` or `Ego.InformationTypes.TYPE_NUMERICAL` or `Ego.InformationTypes.TYPE_VECTOR`) and the fifth is the decision method.
+
+```javascript
+// Transition for: See weak enemy
+var seeWeakEnemyTransition = new Ego.Transition(onGuardState, fightState, "isWeakEnemySeen", Ego.InformationTypes.TYPE_BOOLEAN, isTrue);
+
+// Transition for: See strong enemy
+var seeStrongEnemyTransition = new Ego.Transition(onGuardState, runAwayState, "isStrongEnemySeen", Ego.InformationTypes.TYPE_BOOLEAN, isTrue);
+
+// Transition for: Losing fight
+var losingFightTransition = new Ego.Transition(fightState, runAwayState, "health", Ego.InformationTypes.TYPE_NUMERICAL, lessThan20);
+
+// Transition for: Escaped
+var escapedTransition = new Ego.Transition(runAwayState, onGuardState, "distanceToEnemy", Ego.InformationTypes.TYPE_VECTOR, greaterThan100);
+```
+
+## Creating the State Machine
+Now that we have our states and transitions ready, we can create our State Machine. While creating the State Machine, we need to pass a name as the first argument, and the knowledge as the second one:
+
+```javascript
+// create the state machine
+var stateMachine = new Ego.StateMachine("stateMachine1", knowledge);
+
+// add states
+stateMachine.addState(onGuardState);
+stateMachine.addState(runAwayState);
+stateMachine.addState(fightState);
+
+// add transitions
+stateMachine.addTransition(seeWeakEnemyTransition);
+stateMachine.addTransition(seeStrongEnemyTransition);
+stateMachine.addTransition(losingFightTransition);
+stateMachine.addTransition(escapedTransition);
+```
+
+Now that we have our state machine ready, we want to update it and listen for state changes. Note that state machines are updated recursively, that's why it's important not to create circular transitions to avoid infinite loops.
+
+```javascript
+// listen for state changes
+stateMachine.onStateChanged(function(newState){
+  console.log("New state is: " + newState.getName());
+});
+
+// update the state machine
+stateMachine.update();
+```
