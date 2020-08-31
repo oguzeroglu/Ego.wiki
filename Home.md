@@ -333,3 +333,25 @@ stateMachine.onStateChanged(function(newState){
 // update the state machine
 stateMachine.update();
 ```
+
+This will print out: `New state is: OnGuard`. Since none of our transition conditions are satisfied, we're stuck in the initial state. Now, let's update the knowledge to jump to other states:
+
+```javascript
+// the player has seen a weak enemy
+knowledge.updateBooleanInformation("isWeakEnemySeen", true);
+
+stateMachine.update();
+```
+
+Now that the player has seen a weak enemy, this will additionally print out: `New state is: Fight`. Let's lose the fight:
+
+```javascript
+knowledge.updateNumericalInformation("health", 10);
+knowledge.updateVectorInformation("distanceToEnemy", 3, 0, 0);
+
+stateMachine.update(); // prints out: New state is: RunAway
+```
+
+## Note about Hierarchical State Machines
+
+Ego supports hierarchical state machines and cross hierarchy transitions. If a state machine is passed rather than a state to `StateMachine#addState` API, Ego automatically updates the child state machine if the current state of the parent state machine is the child state machine and the parent state machine is updated.
