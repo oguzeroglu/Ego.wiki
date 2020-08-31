@@ -4,6 +4,25 @@ Ego is a lightweight decision making library for game AI. It provides decision t
 
 # Getting Started
 
+## Index
+
+ - [Including It](#including-it)
+   - [Client-side Javascript](#client-side-javascript)
+   - [NodeJS](#nodejs)    
+ - [Using Decision trees](#using-decision-trees)
+   - [Creating the Knowledge](#creating-the-knowledge)
+   - [Creating Decisions](#creating-decisions)
+   - [Connecting the Decisions](#connecting-the-decisions)
+   - [Creating the Decision Tree](#creating-the-decision-tree)
+   -  [Putting It All Together](#putting-it-all-together)
+ - [Using State Machines](#using-state-machines)
+   - [Creating the Knowledge](#creating-the-knowledge-1)  
+   - [Creating States](#creating-states)
+   - [Creating Transitions](#creating-transitions)
+   - [Creating the State Machine](#creating-the-state-machine)
+   - [Putting It All Together](#putting-it-all-together-1)
+   - [Note About Hierarchical State Machines](#note-about-hierarchical-state-machines)
+
 ## Including It
 
 ### Client-side Javascript
@@ -210,7 +229,7 @@ To get started with state machines, let's create this state machine with Ego:
 
 [[https://github.com/oguzeroglu/Ego/blob/master/example-images/simple-state-machine.png|alt=simple-state-machine]]
 
-## Creating the Knowledge
+### Creating the Knowledge
 
 Just like Decision Trees, State Machines also use a Knowledge in order to decide if it's possible to switch from one state to another. For this example we'll need following informations to store in our Knowledge:
 
@@ -238,7 +257,7 @@ knowledge.addNumericalInformation("health", 100);
 knowledge.addVectorInformation("distanceToEnemy", 500, 0, 0);
 ```
 
-## Creating States
+### Creating States
 We'll move on by creating the states. For this example we need 3 states: `OnGuard`, `Fight` and `RunAway`:
 
 ```javascript
@@ -252,7 +271,7 @@ var fightState = new Ego.State("Fight");
 var runAwayState = new Ego.State("RunAway");
 ```
 
-## Creating Transitions
+### Creating Transitions
 We then need to create Transitions. Transitions are a subclass of Decisions, so they work the same way. In addition to Decisions, we need to define the source state and the target state as well in order to create a Transition.
 
 We'll first define the decision methods just like we did while working with Decision Trees. For this example we need these decision methods:
@@ -300,7 +319,7 @@ var losingFightTransition = new Ego.Transition(fightState, runAwayState, "health
 var escapedTransition = new Ego.Transition(runAwayState, onGuardState, "distanceToEnemy", Ego.InformationTypes.TYPE_VECTOR, greaterThan100);
 ```
 
-## Creating the State Machine
+### Creating the State Machine
 Now that we have our states and transitions ready, we can create our State Machine. While creating the State Machine, we need to pass a name as the first argument, and the knowledge as the second one:
 
 ```javascript
@@ -352,7 +371,7 @@ knowledge.updateVectorInformation("distanceToEnemy", 3, 0, 0);
 stateMachine.update(); // prints out: New state is: RunAway
 ```
 
-## Putting It All Together
+### Putting It All Together
 
 ```javascript
 var knowledge = new Ego.Knowledge();
@@ -409,6 +428,6 @@ knowledge.updateVectorInformation("distanceToEnemy", 3, 0, 0);
 stateMachine.update();
 ```
 
-## Note About Hierarchical State Machines
+### Note About Hierarchical State Machines
 
 Ego supports hierarchical state machines and cross hierarchy transitions. If a state machine is passed rather than a state to `StateMachine#addState` API, Ego automatically updates the child state machine if the current state of the parent state machine is the child state machine and the parent state machine is updated.
