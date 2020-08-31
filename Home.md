@@ -352,6 +352,63 @@ knowledge.updateVectorInformation("distanceToEnemy", 3, 0, 0);
 stateMachine.update(); // prints out: New state is: RunAway
 ```
 
-## Note about Hierarchical State Machines
+## Putting It All Together
+
+```javascript
+var knowledge = new Ego.Knowledge();
+
+knowledge.addBooleanInformation("isWeakEnemySeen", false);
+knowledge.addBooleanInformation("isStrongEnemySeen", false);
+knowledge.addNumericalInformation("health", 100);
+knowledge.addVectorInformation("distanceToEnemy", 500, 0, 0);
+
+var onGuardState = new Ego.State("OnGuard");
+var fightState = new Ego.State("Fight");
+var runAwayState = new Ego.State("RunAway");
+var isTrue = new Ego.IsTrue();
+
+var lessThan20Range = new Ego.Range(-Infinity, 20);
+lessThan20Range.makeUpperBoundExclusive();
+var lessThan20 = new Ego.IsInRange(lessThan20Range);
+
+var greaterThan100Range = new Ego.Range(100, Infinity);
+greaterThan100Range.makeLowerBoundExclusive();
+var greaterThan100 = new Ego.IsInRange(greaterThan100Range);
+
+var seeWeakEnemyTransition = new Ego.Transition(onGuardState, fightState, "isWeakEnemySeen", Ego.InformationTypes.TYPE_BOOLEAN, isTrue);
+var seeStrongEnemyTransition = new Ego.Transition(onGuardState, runAwayState, "isStrongEnemySeen", Ego.InformationTypes.TYPE_BOOLEAN, isTrue);
+var losingFightTransition = new Ego.Transition(fightState, runAwayState, "health", Ego.InformationTypes.TYPE_NUMERICAL, lessThan20);
+var escapedTransition = new Ego.Transition(runAwayState, onGuardState, "distanceToEnemy", Ego.InformationTypes.TYPE_VECTOR, greaterThan100);
+
+var stateMachine = new Ego.StateMachine("stateMachine1", knowledge);
+
+stateMachine.addState(onGuardState);
+stateMachine.addState(runAwayState);
+stateMachine.addState(fightState);
+
+stateMachine.addTransition(seeWeakEnemyTransition);
+stateMachine.addTransition(seeStrongEnemyTransition);
+stateMachine.addTransition(losingFightTransition);
+stateMachine.addTransition(escapedTransition);
+
+stateMachine.setEntryState(onGuardState);
+
+stateMachine.onStateChanged(function(newState){
+  console.log("New state is: " + newState.getName());
+});
+
+stateMachine.update();
+
+knowledge.updateBooleanInformation("isWeakEnemySeen", true);
+
+stateMachine.update();
+
+knowledge.updateNumericalInformation("health", 10);
+knowledge.updateVectorInformation("distanceToEnemy", 3, 0, 0);
+
+stateMachine.update();
+```
+
+## Note About Hierarchical State Machines
 
 Ego supports hierarchical state machines and cross hierarchy transitions. If a state machine is passed rather than a state to `StateMachine#addState` API, Ego automatically updates the child state machine if the current state of the parent state machine is the child state machine and the parent state machine is updated.
